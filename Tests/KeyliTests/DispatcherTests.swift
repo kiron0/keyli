@@ -292,4 +292,14 @@ struct DispatcherTests {
         #expect(plan(.doNothing, 3) == .latchedFn)
         #expect(plan(.startDictation, 3) == .latchedFn)
     }
+
+    @Test func longTextSplitsIntoEventSizedChunks() {
+        let text = String(repeating: "abcdefghij", count: 5) + "👨‍👩‍👧"
+        let chunks = KeyboardInputDispatcher.unicodeChunks(text)
+        #expect(chunks.joined() == text)
+        #expect(chunks.allSatisfy { $0.utf16.count <= KeyboardInputDispatcher.maxUnicodeUnitsPerEvent })
+        #expect(chunks.count == 3)
+        #expect(KeyboardInputDispatcher.unicodeChunks("").isEmpty)
+        #expect(KeyboardInputDispatcher.unicodeChunks("hi") == ["hi"])
+    }
 }

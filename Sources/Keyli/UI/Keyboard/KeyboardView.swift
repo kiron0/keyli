@@ -154,6 +154,7 @@ final class KeyboardInteractionState: ObservableObject {
     deinit {
         repeatTimer?.invalidate()
         accentTimer?.invalidate()
+        modifierHoldTimer?.invalidate()
     }
 }
 

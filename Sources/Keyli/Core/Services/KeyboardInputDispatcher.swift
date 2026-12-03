@@ -345,19 +345,41 @@ public final class KeyboardInputDispatcher {
     public func typeText(_ text: String, keyCode: UInt16 = 0, state: KeyboardState) {
         guard !text.isEmpty, PermissionsManager.canTypeNow else { return }
 
-        let characters = Array(text.utf16)
         let flags = currentEventFlags(from: state)
 
-        postKeyPair(keyCode: keyCode, flags: flags) { event in
-            characters.withUnsafeBufferPointer { buffer in
-                if let base = buffer.baseAddress {
-                    event.keyboardSetUnicodeString(
-                        stringLength: buffer.count,
-                        unicodeString: base
-                    )
+        for chunk in Self.unicodeChunks(text) {
+            let characters = Array(chunk.utf16)
+            postKeyPair(keyCode: keyCode, flags: flags) { event in
+                characters.withUnsafeBufferPointer { buffer in
+                    if let base = buffer.baseAddress {
+                        event.keyboardSetUnicodeString(
+                            stringLength: buffer.count,
+                            unicodeString: base
+                        )
+                    }
                 }
             }
         }
+    }
+
+    public static let maxUnicodeUnitsPerEvent = 20
+
+    public static func unicodeChunks(_ text: String, limit: Int = maxUnicodeUnitsPerEvent) -> [String] {
+        var chunks: [String] = []
+        var current = ""
+        var currentUnits = 0
+        for character in text {
+            let units = character.utf16.count
+            if currentUnits > 0 && currentUnits + units > limit {
+                chunks.append(current)
+                current = ""
+                currentUnits = 0
+            }
+            current.append(character)
+            currentUnits += units
+        }
+        if !current.isEmpty { chunks.append(current) }
+        return chunks
     }
 
     public func sendKeycode(_ keyCode: UInt16, state: KeyboardState) {
