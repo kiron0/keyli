@@ -173,31 +173,6 @@ struct MenuShortcutTests {
     }
 }
 
-@Suite("Clipboard history")
-struct ClipboardHistoryTests {
-    @Test func skipsPasswordManagerCopies() {
-        #expect(!ClipboardHistory.shouldRecord(types: ["public.utf8-plain-text", "org.nspasteboard.ConcealedType"]))
-        #expect(ClipboardHistory.shouldRecord(types: ["public.utf8-plain-text"]))
-    }
-
-    @Test func movesRepeatsToTopAndCaps() {
-        var items: [ClipboardItem] = []
-        for i in 0..<5 {
-            items = ClipboardHistory.inserting("item \(i)", into: items, limit: 3)
-        }
-        #expect(items.map(\.text) == ["item 4", "item 3", "item 2"])
-        items = ClipboardHistory.inserting("item 2", into: items, limit: 3)
-        #expect(items.map(\.text) == ["item 2", "item 4", "item 3"])
-        #expect(ClipboardHistory.inserting("   \n", into: items) == items)
-    }
-
-    @Test func searchesCaseInsensitively() {
-        let items = [ClipboardItem(text: "Hello World"), ClipboardItem(text: "Other")]
-        #expect(ClipboardHistory.matching(items, query: "hello").map(\.text) == ["Hello World"])
-        #expect(ClipboardHistory.matching(items, query: " ").count == 2)
-    }
-}
-
 @Suite("Swipe typing")
 struct SwipeDecoderTests {
     private func centers() -> [Character: CGPoint] {
@@ -358,9 +333,8 @@ struct SettingsBackupTests {
         #expect(decoded.learnWordsFromTyping == false)
         #expect(decoded.predictNextWord)
         #expect(decoded.showAppShortcuts)
-        #expect(decoded.clipboardHistoryEnabled == false)
         #expect(decoded.swipeTypingEnabled == false)
         #expect(decoded.settingsSyncFolder == nil)
-        #expect(ShortcutAction.toggleClipboard.group == .typing)
+        #expect(ShortcutAction.toggleSnippets.group == .typing)
     }
 }

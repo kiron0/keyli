@@ -76,12 +76,12 @@ struct ShortcutTests {
     @Test func newActionsHaveGroupsTitlesAndUniqueText() {
         let added: [ShortcutAction: ShortcutAction.Group] = [
             .toggleNumericKeypad: .window,
-            .previousInputSource: .typing, .clearClipboardHistory: .typing,
+            .previousInputSource: .typing,
             .toggleWordSuggestions: .typing, .toggleStickyModifiers: .typing,
             .togglePhysicalTypingSounds: .sounds, .previousSoundPack: .sounds,
             .keySoundVolumeUp: .sounds, .keySoundVolumeDown: .sounds,
             .previousTheme: .app, .openSetupAssistant: .app,
-            .openKeyboardSettings: .app, .toggleMenuBarIcon: .app
+            .openKeyboardSettings: .app
         ]
         for (action, group) in added {
             #expect(action.group == group)
@@ -94,9 +94,7 @@ struct ShortcutTests {
     @Test func toggleActionsReportTheirState() {
         var config = KeyliConfig()
         config.showNumericKeypad = true
-        config.showMenuBarIcon = false
         #expect(ShortcutAction.toggleNumericKeypad.isOn(config) == true)
-        #expect(ShortcutAction.toggleMenuBarIcon.isOn(config) == false)
         #expect(ShortcutAction.nextTheme.isOn(config) == nil)
     }
 

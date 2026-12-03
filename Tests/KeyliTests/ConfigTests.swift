@@ -11,7 +11,6 @@ struct ConfigTests {
         #expect(config.themeId == "ember_graphite")
         #expect(config.layoutGeometry == "ansi")
         #expect(config.isFloatingPinned == true)
-        #expect(config.showMenuBarIcon == true)
         #expect(config.modifierStickyMode == true)
         #expect(config.isPhysicalMonitoringEnabled == false)
         #expect(config.isFloatingVisible == true)

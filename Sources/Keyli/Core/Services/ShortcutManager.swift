@@ -13,8 +13,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
     case previousInputSource
     case showEmojiAndSymbols
     case toggleSnippets
-    case toggleClipboard
-    case clearClipboardHistory
     case toggleWordSuggestions
     case toggleStickyModifiers
     case toggleKeySounds
@@ -29,7 +27,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
     case openThemeStudio
     case openSetupAssistant
     case openKeyboardSettings
-    case toggleMenuBarIcon
     case checkForUpdates
 
     public var id: String { rawValue }
@@ -53,9 +50,9 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
     public var group: Group {
         switch self {
         case .toggleKeyboard, .togglePin, .togglePositionLock, .togglePhysicalHighlight, .togglePhysicalKeyboardLock, .toggleKeystrokeOverlay, .toggleNumericKeypad: return .window
-        case .nextInputSource, .previousInputSource, .showEmojiAndSymbols, .toggleSnippets, .toggleClipboard, .clearClipboardHistory, .toggleWordSuggestions, .toggleStickyModifiers: return .typing
+        case .nextInputSource, .previousInputSource, .showEmojiAndSymbols, .toggleSnippets, .toggleWordSuggestions, .toggleStickyModifiers: return .typing
         case .toggleKeySounds, .togglePhysicalTypingSounds, .nextSoundPack, .previousSoundPack, .keySoundVolumeUp, .keySoundVolumeDown: return .sounds
-        case .nextTheme, .previousTheme, .openSettings, .openThemeStudio, .openSetupAssistant, .openKeyboardSettings, .toggleMenuBarIcon, .checkForUpdates: return .app
+        case .nextTheme, .previousTheme, .openSettings, .openThemeStudio, .openSetupAssistant, .openKeyboardSettings, .checkForUpdates: return .app
         }
     }
 
@@ -72,8 +69,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .previousInputSource: return "Previous Input Source"
         case .showEmojiAndSymbols: return "Emoji & Symbols"
         case .toggleSnippets: return "Show or Hide Snippets"
-        case .toggleClipboard: return "Show or Hide Clipboard History"
-        case .clearClipboardHistory: return "Clear Clipboard History"
         case .toggleWordSuggestions: return "Turn Word Suggestions On or Off"
         case .toggleStickyModifiers: return "Sticky Modifier Keys"
         case .toggleKeySounds: return "Turn Key Sounds On or Off"
@@ -88,7 +83,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .openThemeStudio: return "Open Theme Studio"
         case .openSetupAssistant: return "Open Setup Assistant"
         case .openKeyboardSettings: return "Open Keyboard Settings"
-        case .toggleMenuBarIcon: return "Show or Hide Menu Bar Icon"
         case .checkForUpdates: return "Check for Updates"
         }
     }
@@ -106,8 +100,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .previousInputSource: return "Go back to the input source before this one."
         case .showEmojiAndSymbols: return "Open the system character viewer."
         case .toggleSnippets: return "Open the floating snippets window."
-        case .toggleClipboard: return "Open recent copies and paste one with a click."
-        case .clearClipboardHistory: return "Forget everything Keyli has saved from the clipboard."
         case .toggleWordSuggestions: return "Show or hide word suggestions above the keyboard."
         case .toggleStickyModifiers: return "Make ⇧ ⌥ ^ ⌘ stay down for one key, or until tapped again."
         case .toggleKeySounds: return "Mute or unmute keycap sounds."
@@ -122,7 +114,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .openThemeStudio: return "Design and edit your own themes."
         case .openSetupAssistant: return "Walk through permissions and setup again."
         case .openKeyboardSettings: return "Open macOS Keyboard settings for input sources."
-        case .toggleMenuBarIcon: return "Hide the icon, or bring it back when hidden."
         case .checkForUpdates: return "Look for a newer Keyli release."
         }
     }
@@ -140,8 +131,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .previousInputSource: return "globe.badge.chevron.backward"
         case .showEmojiAndSymbols: return "face.smiling"
         case .toggleSnippets: return "text.quote"
-        case .toggleClipboard: return "doc.on.clipboard"
-        case .clearClipboardHistory: return "trash"
         case .toggleWordSuggestions: return "text.badge.plus"
         case .toggleStickyModifiers: return "command"
         case .toggleKeySounds: return "speaker.wave.2"
@@ -156,7 +145,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .openThemeStudio: return "paintbrush"
         case .openSetupAssistant: return "checklist"
         case .openKeyboardSettings: return "switch.2"
-        case .toggleMenuBarIcon: return "menubar.rectangle"
         case .checkForUpdates: return "arrow.down.circle"
         }
     }
@@ -172,7 +160,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .toggleStickyModifiers: return config.modifierStickyMode
         case .toggleKeySounds: return config.playKeyClickSound
         case .togglePhysicalTypingSounds: return config.keySoundsForPhysicalTyping
-        case .toggleMenuBarIcon: return config.showMenuBarIcon
         default: return nil
         }
     }
@@ -410,10 +397,6 @@ public final class ShortcutManager: ObservableObject {
             InputSourceService.shared.showEmojiAndSymbols()
         case .toggleSnippets:
             SnippetsPanelController.shared.toggle()
-        case .toggleClipboard:
-            ClipboardPanelController.shared.toggle()
-        case .clearClipboardHistory:
-            ClipboardHistory.shared.clear()
         case .toggleWordSuggestions:
             store.config.wordSuggestionsEnabled.toggle()
         case .toggleStickyModifiers:
@@ -457,8 +440,6 @@ public final class ShortcutManager: ObservableObject {
             SetupAssistantController.shared.show(from: PermissionsManager.shared.canType ? .welcome : .accessibility)
         case .openKeyboardSettings:
             InputSourceService.shared.openInputSourceSettings()
-        case .toggleMenuBarIcon:
-            store.config.showMenuBarIcon.toggle()
         case .checkForUpdates:
             Task { @MainActor in
                 await UpdateChecker.shared.checkForUpdates(isUserInitiated: true)

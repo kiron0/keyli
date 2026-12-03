@@ -40,16 +40,6 @@ public struct GeneralTabView: View {
                 }
             ))
 
-            SettingsSectionHeader(title: "Menu Bar", symbol: "menubar.rectangle")
-
-            SettingsToggle(
-                "Show Keyli in menu bar",
-                detail: configStore.config.showMenuBarIcon
-                    ? nil
-                    : "Open Keyli again from Finder or Spotlight to reach the keyboard and these settings.",
-                isOn: $configStore.config.showMenuBarIcon
-            )
-
             SettingsSectionHeader(title: "Updates", symbol: "arrow.down.circle")
 
             SettingsToggle(

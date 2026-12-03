@@ -19,6 +19,8 @@ All notable changes to Keyli will be documented in this file.
 
 ### Removed
 
+- **Clipboard history**: the clipboard history window, its setting and its two shortcuts are gone. Keyli no longer watches the clipboard.
+- **Hide the menu bar icon**: the menu bar icon is now always shown, since it replaces the Mac's own input source menu. The setting and its shortcut are gone.
 - **Built-in community sound packs**: Keyli now bundles only its own packs, Slate Thock and Quartz Tick. WOB Rainy 75 PRO, Zoom TKL morandi, amazin keychron q3 bluex, Orange deluxe and Creamy Legendary are no longer included. Community packs come only from Mechvibes through **Browse Packs**, where you can still install any of these. If one of them was your selected pack, Keyli switches to Slate Thock.
 
 ## 1.0.3

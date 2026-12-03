@@ -54,7 +54,6 @@ public struct KeyliConfig: Codable, Equatable {
     public var favoriteSoundPacks: [String] = []
     public var liquidGlassEnabled: Bool = true
     public var launchAtLogin: Bool = false
-    public var showMenuBarIcon: Bool = true
     public var autoUpdate: Bool = true
     public var autoInstallUpdates: Bool = false
     public var modifierStickyMode: Bool = true
@@ -64,7 +63,6 @@ public struct KeyliConfig: Codable, Equatable {
     public var learnWordsFromTyping: Bool = false
     public var predictNextWord: Bool = true
     public var showAppShortcuts: Bool = true
-    public var clipboardHistoryEnabled: Bool = false
     public var swipeTypingEnabled: Bool = false
     public var settingsSyncFolder: String? = nil
     public var keyRemaps: [KeyRemap] = []
@@ -112,7 +110,6 @@ public struct KeyliConfig: Codable, Equatable {
         favoriteSoundPacks = try container.decodeIfPresent([String].self, forKey: .favoriteSoundPacks) ?? fallback.favoriteSoundPacks
         liquidGlassEnabled = try container.decodeIfPresent(Bool.self, forKey: .liquidGlassEnabled) ?? fallback.liquidGlassEnabled
         launchAtLogin = try container.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? fallback.launchAtLogin
-        showMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? fallback.showMenuBarIcon
         autoUpdate = try container.decodeIfPresent(Bool.self, forKey: .autoUpdate) ?? fallback.autoUpdate
         autoInstallUpdates = try container.decodeIfPresent(Bool.self, forKey: .autoInstallUpdates) ?? fallback.autoInstallUpdates
         modifierStickyMode = try container.decodeIfPresent(Bool.self, forKey: .modifierStickyMode) ?? fallback.modifierStickyMode
@@ -122,7 +119,6 @@ public struct KeyliConfig: Codable, Equatable {
         learnWordsFromTyping = try container.decodeIfPresent(Bool.self, forKey: .learnWordsFromTyping) ?? fallback.learnWordsFromTyping
         predictNextWord = try container.decodeIfPresent(Bool.self, forKey: .predictNextWord) ?? fallback.predictNextWord
         showAppShortcuts = try container.decodeIfPresent(Bool.self, forKey: .showAppShortcuts) ?? fallback.showAppShortcuts
-        clipboardHistoryEnabled = try container.decodeIfPresent(Bool.self, forKey: .clipboardHistoryEnabled) ?? fallback.clipboardHistoryEnabled
         swipeTypingEnabled = try container.decodeIfPresent(Bool.self, forKey: .swipeTypingEnabled) ?? fallback.swipeTypingEnabled
         settingsSyncFolder = try container.decodeIfPresent(String.self, forKey: .settingsSyncFolder)
         keyRemaps = try container.decodeIfPresent([KeyRemap].self, forKey: .keyRemaps) ?? fallback.keyRemaps

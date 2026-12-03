@@ -49,9 +49,6 @@ public struct KeyboardOptionsMenuItems: View {
         Button("Snippets…") {
             SnippetsPanelController.shared.show()
         }
-        Button("Clipboard History…") {
-            ClipboardPanelController.shared.show()
-        }
 
         Divider()
 

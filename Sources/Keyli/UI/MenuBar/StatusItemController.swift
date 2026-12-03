@@ -31,7 +31,7 @@ public final class StatusItemController: NSObject {
         PanelManager.shared.onVisibilityChange = { [weak self] isVisible in
             self?.updateIcon(isKeyboardVisible: isVisible)
         }
-        applyVisibility(ConfigStore.shared.config.showMenuBarIcon)
+        item.isVisible = true
         MainActor.assumeIsolated {
             observeUpdates()
         }
@@ -61,7 +61,6 @@ public final class StatusItemController: NSObject {
         PhysicalKeyboardLockService.shared.$isLocked
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                self?.applyVisibility(ConfigStore.shared.config.showMenuBarIcon)
                 self?.updateIcon(isKeyboardVisible: PanelManager.shared.isFloatingVisible)
             }
             .store(in: &updateObservers)
@@ -110,17 +109,6 @@ public final class StatusItemController: NSObject {
         }
         image.isTemplate = false
         return image
-    }
-
-    static func shouldShowStatusItem(showInConfig: Bool, isPhysicalLocked: Bool) -> Bool {
-        showInConfig || isPhysicalLocked
-    }
-
-    public func applyVisibility(_ isVisible: Bool) {
-        statusItem?.isVisible = Self.shouldShowStatusItem(
-            showInConfig: isVisible,
-            isPhysicalLocked: PhysicalKeyboardLockService.shared.isLocked
-        )
     }
 
     private func updateIcon(isKeyboardVisible: Bool, currentId: String? = nil, sources: [InputSourceOption]? = nil) {
