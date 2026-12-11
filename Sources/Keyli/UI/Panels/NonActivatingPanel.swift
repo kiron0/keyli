@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 open class NonActivatingPanel: NSPanel {
     public init(contentRect: NSRect, resizable: Bool = true) {
@@ -33,6 +34,46 @@ open class NonActivatingPanel: NSPanel {
         }
     }
 
+    private static let headerBand: CGFloat = 30
+    private static let edgeInset: CGFloat = 6
+    private weak var headerTarget: NSView?
+
+    open override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown:
+            if let target = headerView(at: event), !target.mouseDownCanMoveWindow {
+                headerTarget = target
+                target.mouseDown(with: event)
+                return
+            }
+        case .leftMouseDragged:
+            if let target = headerTarget {
+                target.mouseDragged(with: event)
+                return
+            }
+        case .leftMouseUp:
+            if let target = headerTarget {
+                headerTarget = nil
+                target.mouseUp(with: event)
+                return
+            }
+        default:
+            break
+        }
+        super.sendEvent(event)
+    }
+
+    private func headerView(at event: NSEvent) -> NSView? {
+        guard let content = contentView else { return nil }
+        let point = content.convert(event.locationInWindow, from: nil)
+        let bounds = content.bounds
+        let fromTop = content.isFlipped ? point.y : bounds.height - point.y
+        guard fromTop >= 0, fromTop < Self.headerBand,
+              point.x > bounds.minX + Self.edgeInset, point.x < bounds.maxX - Self.edgeInset,
+              fromTop > Self.edgeInset else { return nil }
+        return content.hitTest(content.superview?.convert(event.locationInWindow, from: nil) ?? event.locationInWindow)
+    }
+
     open override var canBecomeKey: Bool {
         return false
     }
@@ -40,4 +81,8 @@ open class NonActivatingPanel: NSPanel {
     open override var canBecomeMain: Bool {
         return false
     }
+}
+
+final class PanelHostingView<Content: View>: NSHostingView<Content> {
+    override var mouseDownCanMoveWindow: Bool { false }
 }

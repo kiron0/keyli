@@ -6,6 +6,7 @@ All notable changes to Keyli will be documented in this file.
 
 ### Fixed
 
+- **Keyboard buttons respond again**: on recent macOS the close, lock, keep-on-top and ⋯ buttons along the top of the keyboard ignored clicks, because the system treated that strip as a window title bar. Clicks there now reach the buttons, and dragging the empty strip still moves the keyboard.
 - **Long text and suggestions type in full**: text longer than 20 characters, such as a remapped key's text or an accepted word suggestion, was cut short in some apps. Keyli now sends it in pieces so every character arrives.
 
 ### Removed
