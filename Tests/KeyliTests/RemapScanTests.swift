@@ -4,8 +4,8 @@ import Foundation
 
 @Suite("Key remapping")
 struct KeyRemapTests {
-    private func ansi(remaps: [KeyRemap], snippets: [Snippet] = []) -> KeyboardLayout {
-        KeyboardLayoutManager.shared.generateLayout(geometry: .ansi, numericKeypad: false, remaps: remaps, snippets: snippets)
+    private func ansi(remaps: [KeyRemap]) -> KeyboardLayout {
+        KeyboardLayoutManager.shared.generateLayout(geometry: .ansi, numericKeypad: false, remaps: remaps)
     }
 
     private func key(_ layout: KeyboardLayout, _ id: String) -> KeyboardKey? {
@@ -47,7 +47,6 @@ struct KeyRemapTests {
         #expect(KeyboardInputDispatcher.remapAction(.key(53), key: mapped, state: plain) == .keyCode(53))
         #expect(KeyboardInputDispatcher.remapAction(.shortcut(["⌘", "T"]), key: mapped, state: plain) == .shortcut(["⌘", "T"]))
         #expect(KeyboardInputDispatcher.remapAction(.shortcut([]), key: mapped, state: plain) == KeyDispatchAction.none)
-        #expect(KeyboardInputDispatcher.remapAction(.snippet("abc"), key: mapped, state: plain) == .snippet("abc"))
         #expect(KeyboardInputDispatcher.remapAction(.disabled, key: mapped, state: plain) == KeyDispatchAction.none)
     }
 
@@ -61,10 +60,9 @@ struct KeyRemapTests {
     }
 
     @Test func labelsDescribeTheAction() {
-        let snippets = [Snippet(id: "s1", title: "Sign-off", kind: .text, text: "Best")]
-        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .key(115)), snippets: []) == "home")
-        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .snippet("s1")), snippets: snippets) == "Sign-off")
-        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .disabled, label: "off"), snippets: []) == "off")
+        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .key(115))) == "home")
+        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .shortcut(["⌘", "K"]))) == "⌘K")
+        #expect(KeyRemapper.label(for: KeyRemap(keyId: "k", action: .disabled, label: "off")) == "off")
     }
 
     @Test func presetsSwapCleanlyAndKeepOtherRemaps() {
@@ -84,7 +82,6 @@ struct KeyRemapTests {
             KeyRemap(keyId: "a", action: .text("é", shifted: "É"), label: "e acute"),
             KeyRemap(keyId: "b", action: .key(53)),
             KeyRemap(keyId: "c", action: .shortcut(["⌘", "K"])),
-            KeyRemap(keyId: "d", action: .snippet("x")),
             KeyRemap(keyId: "e", action: .disabled)
         ]
         let decoded = try JSONDecoder().decode([KeyRemap].self, from: JSONEncoder().encode(remaps))

@@ -25,7 +25,6 @@ public final class KeyboardCoordinator {
 
         setupNotificationObservers()
         observeConfig()
-        ClipboardHistory.shared.applyConfig()
         SettingsBackup.shared.applySyncFolder()
     }
 
@@ -82,13 +81,8 @@ public final class KeyboardCoordinator {
         } else if previous.showNumericKeypad != config.showNumericKeypad {
             KeyboardLayoutManager.shared.reloadActiveLayout()
             PanelManager.shared.fitPanelsToLayout(preservingHeight: true)
-        } else if previous.keyRemaps != config.keyRemaps
-                    || (!config.keyRemaps.isEmpty && previous.snippets != config.snippets) {
+        } else if previous.keyRemaps != config.keyRemaps {
             KeyboardLayoutManager.shared.reloadActiveLayout()
-        }
-
-        if previous.clipboardHistoryEnabled != config.clipboardHistoryEnabled {
-            ClipboardHistory.shared.applyConfig()
         }
 
         if previous.settingsSyncFolder != config.settingsSyncFolder {
@@ -116,10 +110,6 @@ public final class KeyboardCoordinator {
 
         if previous.launchAtLogin != config.launchAtLogin {
             PermissionsManager.shared.checkPermissions()
-        }
-
-        if previous.showMenuBarIcon != config.showMenuBarIcon {
-            StatusItemController.shared.applyVisibility(config.showMenuBarIcon)
         }
 
         let physicalSoundsChanged = (previous.playKeyClickSound && previous.keySoundsForPhysicalTyping)

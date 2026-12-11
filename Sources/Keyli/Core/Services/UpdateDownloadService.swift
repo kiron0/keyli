@@ -107,7 +107,8 @@ final class UpdateDownloadService: NSObject, ObservableObject {
         startDownload(
             from: url,
             version: targetVersion,
-            digest: currentDigest
+            digest: currentDigest,
+            installWhenReady: installWhenReady
         )
     }
 
@@ -559,7 +560,12 @@ final class UpdateDownloadService: NSObject, ObservableObject {
         defer { finishSession(completedSession, task: completedTask) }
 
         do {
-            if let digest, !digest.isEmpty {
+            let hasDigest = !(digest.map(Self.normalizedDigest) ?? "").isEmpty
+            if !hasDigest {
+                let hasRequirement = await Task.detached { Self.currentDesignatedRequirement() != nil }.value
+                guard hasRequirement else { throw UpdateError.invalidChecksum }
+            }
+            if let digest, hasDigest {
                 let dmgURL = persistentDMG
                 try await Task.detached {
                     try Self.verifyDigest(of: dmgURL, expectedDigest: digest)

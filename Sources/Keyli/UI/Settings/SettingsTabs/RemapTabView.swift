@@ -13,7 +13,7 @@ public struct RemapTabView: View {
     @ObservedObject private var configStore: ConfigStore = .shared
     @ObservedObject private var state: KeyboardState = .shared
     @StateObject private var editor = RemapEditorState()
-    @StateObject private var recorder = SnippetRecorder()
+    @StateObject private var recorder = ShortcutRecorder()
 
     public init() {}
 
@@ -155,8 +155,6 @@ public struct RemapTabView: View {
                     action = .key(KeyRemapper.pressableKeys[0].code)
                 case "shortcut":
                     action = .shortcut([])
-                case "snippet":
-                    action = .snippet(configStore.config.snippets.first?.id ?? "")
                 case "disabled":
                     action = .disabled
                 default:
@@ -211,18 +209,6 @@ public struct RemapTabView: View {
         )
     }
 
-    private func snippetBinding(for id: String) -> Binding<String> {
-        Binding(
-            get: {
-                if case .snippet(let snippetId)? = remap(for: id)?.action { return snippetId }
-                return ""
-            },
-            set: { snippetId in
-                update(id) { $0.action = .snippet(snippetId) }
-            }
-        )
-    }
-
     private func labelBinding(for id: String) -> Binding<String> {
         Binding(
             get: { remap(for: id)?.label ?? "" },
@@ -263,7 +249,6 @@ public struct RemapTabView: View {
                     SettingsMenuOption("text", "Types text"),
                     SettingsMenuOption("key", "Presses another key"),
                     SettingsMenuOption("shortcut", "Sends a shortcut"),
-                    SettingsMenuOption("snippet", "Runs a snippet"),
                     SettingsMenuOption("disabled", "Does nothing")
                 ]
             )
@@ -308,25 +293,6 @@ public struct RemapTabView: View {
                         .foregroundStyle(Color.secondary)
                 }
             }
-        case .snippet?:
-            SettingsRow {
-                fieldLabel("Runs")
-                if configStore.config.snippets.isEmpty {
-                    Text("No snippets yet.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.secondary)
-                    Button("Add Snippets…") {
-                        SettingsWindowController.shared.showSettings(tab: .typing)
-                    }
-                    .buttonStyle(SettingsSecondaryButtonStyle())
-                } else {
-                    SettingsMenuPicker(
-                        "Runs",
-                        selection: snippetBinding(for: key.id),
-                        options: configStore.config.snippets.map { SettingsMenuOption($0.id, $0.title) }
-                    )
-                }
-            }
         case .disabled?, nil:
             EmptyView()
         }
@@ -334,7 +300,7 @@ public struct RemapTabView: View {
         if let current, current.action != .disabled {
             SettingsRow {
                 fieldLabel("Key label")
-                TextField(KeyRemapper.label(for: KeyRemap(keyId: key.id, action: current.action), snippets: configStore.config.snippets), text: labelBinding(for: key.id))
+                TextField(KeyRemapper.label(for: KeyRemap(keyId: key.id, action: current.action)), text: labelBinding(for: key.id))
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 150)
                 Text("Optional")

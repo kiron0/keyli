@@ -28,7 +28,6 @@ public enum KeyDispatchAction: Equatable {
     case keyCode(UInt16)
     case system(KeySystemAction)
     case shortcut([String])
-    case snippet(String)
 }
 
 public final class KeyboardInputDispatcher {
@@ -44,8 +43,6 @@ public final class KeyboardInputDispatcher {
             return .keyCode(code)
         case .shortcut(let keys):
             return keys.isEmpty ? .none : .shortcut(keys)
-        case .snippet(let id):
-            return .snippet(id)
         case .text(let text, let shifted):
             if state.isCommandActive || state.isControlActive {
                 return .keyCode(key.shortcutKeyCode ?? key.keyCode)
@@ -115,7 +112,7 @@ public final class KeyboardInputDispatcher {
 
     public static func needsTargetApp(_ action: KeyDispatchAction) -> Bool {
         switch action {
-        case .text, .keyCode, .shortcut, .snippet:
+        case .text, .keyCode, .shortcut:
             return true
         case .system, .none, .toggleModifier:
             return false
@@ -126,7 +123,7 @@ public final class KeyboardInputDispatcher {
         switch action {
         case .system(.missionControl):
             return false
-        case .text, .keyCode, .system, .shortcut, .snippet:
+        case .text, .keyCode, .system, .shortcut:
             return true
         case .none, .toggleModifier:
             return false
@@ -263,6 +260,18 @@ public final class KeyboardInputDispatcher {
         }
     }
 
+    public func replaceWord(deleting deleteCount: Int, with text: String, state: KeyboardState, completion: @escaping () -> Void) {
+        guard !text.isEmpty else { return }
+        deliverText(text, state: state) {
+            let plain = KeyboardState()
+            for _ in 0..<max(0, deleteCount) {
+                self.sendKeycode(51, state: plain)
+            }
+            self.typeText(text, state: plain)
+            completion()
+        }
+    }
+
     public func dispatchText(_ text: String, state: KeyboardState) {
         guard !text.isEmpty else { return }
         deliverText(text, state: state) {
@@ -327,14 +336,10 @@ public final class KeyboardInputDispatcher {
         case .system(let systemAction):
             performSystemAction(systemAction)
         case .shortcut(let keys):
-            if let parsed = ShortcutManager.keysToCarbon(keys: keys), let shortcutState = SnippetRunner.modifierState(for: keys) {
+            if let parsed = ShortcutManager.keysToCarbon(keys: keys), let shortcutState = ShortcutManager.modifierState(for: keys) {
                 sendKeycode(UInt16(parsed.keyCode), state: shortcutState)
             }
             WordSuggestions.shared.reset()
-        case .snippet(let id):
-            if let snippet = ConfigStore.shared.config.snippets.first(where: { $0.id == id }) {
-                SnippetRunner.run(snippet)
-            }
         case .none, .toggleModifier:
             break
         }
@@ -345,19 +350,41 @@ public final class KeyboardInputDispatcher {
     public func typeText(_ text: String, keyCode: UInt16 = 0, state: KeyboardState) {
         guard !text.isEmpty, PermissionsManager.canTypeNow else { return }
 
-        let characters = Array(text.utf16)
         let flags = currentEventFlags(from: state)
 
-        postKeyPair(keyCode: keyCode, flags: flags) { event in
-            characters.withUnsafeBufferPointer { buffer in
-                if let base = buffer.baseAddress {
-                    event.keyboardSetUnicodeString(
-                        stringLength: buffer.count,
-                        unicodeString: base
-                    )
+        for chunk in Self.unicodeChunks(text) {
+            let characters = Array(chunk.utf16)
+            postKeyPair(keyCode: keyCode, flags: flags) { event in
+                characters.withUnsafeBufferPointer { buffer in
+                    if let base = buffer.baseAddress {
+                        event.keyboardSetUnicodeString(
+                            stringLength: buffer.count,
+                            unicodeString: base
+                        )
+                    }
                 }
             }
         }
+    }
+
+    public static let maxUnicodeUnitsPerEvent = 20
+
+    public static func unicodeChunks(_ text: String, limit: Int = maxUnicodeUnitsPerEvent) -> [String] {
+        var chunks: [String] = []
+        var current = ""
+        var currentUnits = 0
+        for character in text {
+            let units = character.utf16.count
+            if currentUnits > 0 && currentUnits + units > limit {
+                chunks.append(current)
+                current = ""
+                currentUnits = 0
+            }
+            current.append(character)
+            currentUnits += units
+        }
+        if !current.isEmpty { chunks.append(current) }
+        return chunks
     }
 
     public func sendKeycode(_ keyCode: UInt16, state: KeyboardState) {

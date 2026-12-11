@@ -15,7 +15,7 @@ final class _DragPassthroughView: NSView {
 
 extension KeyboardTheme {
     var chromeTextColor: Color {
-        Color(hex: SnippetsAppearance.readableColor(keycapTextColorHex, on: backgroundColorHex))
+        Color(hex: ReadableColor.resolve(keycapTextColorHex, on: backgroundColorHex))
     }
 }
 

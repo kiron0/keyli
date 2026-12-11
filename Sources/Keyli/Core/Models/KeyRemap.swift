@@ -4,7 +4,6 @@ public enum RemapAction: Codable, Equatable {
     case text(String, shifted: String?)
     case key(UInt16)
     case shortcut([String])
-    case snippet(String)
     case disabled
 
     public var kindName: String {
@@ -12,7 +11,6 @@ public enum RemapAction: Codable, Equatable {
         case .text: return "text"
         case .key: return "key"
         case .shortcut: return "shortcut"
-        case .snippet: return "snippet"
         case .disabled: return "disabled"
         }
     }
@@ -20,7 +18,7 @@ public enum RemapAction: Codable, Equatable {
     public var repeats: Bool {
         switch self {
         case .text, .key: return true
-        case .shortcut, .snippet, .disabled: return false
+        case .shortcut, .disabled: return false
         }
     }
 }
@@ -111,7 +109,7 @@ public enum KeyRemapper {
         pressableKeys.first { $0.code == code }?.name ?? ShortcutManager.keyName(for: code) ?? "Key \(code)"
     }
 
-    public static func label(for remap: KeyRemap, snippets: [Snippet]) -> String {
+    public static func label(for remap: KeyRemap) -> String {
         if let label = remap.label, !label.isEmpty { return label }
         switch remap.action {
         case .text(let text, _):
@@ -120,14 +118,12 @@ public enum KeyRemapper {
             return keyName(for: code).lowercased()
         case .shortcut(let keys):
             return keys.joined()
-        case .snippet(let id):
-            return snippets.first { $0.id == id }?.title ?? "snippet"
         case .disabled:
             return ""
         }
     }
 
-    public static func apply(_ remaps: [KeyRemap], to keys: [KeyboardKey], snippets: [Snippet]) -> [KeyboardKey] {
+    public static func apply(_ remaps: [KeyRemap], to keys: [KeyboardKey]) -> [KeyboardKey] {
         guard !remaps.isEmpty else { return keys }
         var byId: [String: KeyRemap] = [:]
         for remap in remaps { byId[remap.keyId] = remap }
@@ -144,7 +140,7 @@ public enum KeyRemapper {
             mapped.remap = remap.action
             mapped.symbolIcon = nil
             mapped.systemAction = nil
-            let title = label(for: remap, snippets: snippets)
+            let title = label(for: remap)
             switch remap.action {
             case .text(let text, let shifted):
                 mapped.kind = .character
@@ -154,7 +150,7 @@ public enum KeyRemapper {
             case .key:
                 mapped.kind = .navigation
                 mapped.labels = KeyLabels(defaultLabel: title)
-            case .shortcut, .snippet, .disabled:
+            case .shortcut, .disabled:
                 mapped.kind = .system
                 mapped.labels = KeyLabels(defaultLabel: title)
             }

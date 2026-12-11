@@ -50,7 +50,7 @@ public final class PanelManager: NSObject, NSWindowDelegate {
         let container = FloatingKeyboardContainerView { [weak self] in
             self?.hideFloatingKeyboard()
         }
-        let hostingView = NSHostingView(rootView: container)
+        let hostingView = PanelHostingView(rootView: container)
         hostingView.sizingOptions = []
         panel.contentView = hostingView
         panel.setFrame(savedRect, display: false)

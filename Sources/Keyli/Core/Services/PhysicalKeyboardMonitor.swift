@@ -186,7 +186,8 @@ public final class PhysicalKeyboardMonitor: ObservableObject {
             }
         }
 
-        if isRunning && type == .keyDown && config.keystrokeOverlayEnabled {
+        if isRunning && type == .keyDown && config.keystrokeOverlayEnabled
+            && (!IsSecureEventInputEnabled() || !event.flags.intersection([.maskCommand, .maskControl]).isEmpty) {
             var length = 0
             var chars = [UniChar](repeating: 0, count: 4)
             event.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &length, unicodeString: &chars)

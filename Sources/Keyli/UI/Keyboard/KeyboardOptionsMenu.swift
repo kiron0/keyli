@@ -46,13 +46,6 @@ public struct KeyboardOptionsMenuItems: View {
 
         Toggle("Highlight Physical Keys", isOn: $configStore.config.isPhysicalMonitoringEnabled)
 
-        Button("Snippets…") {
-            SnippetsPanelController.shared.show()
-        }
-        Button("Clipboard History…") {
-            ClipboardPanelController.shared.show()
-        }
-
         Divider()
 
         Button("Theme Studio…") {

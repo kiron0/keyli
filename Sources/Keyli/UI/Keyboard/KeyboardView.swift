@@ -154,6 +154,7 @@ final class KeyboardInteractionState: ObservableObject {
     deinit {
         repeatTimer?.invalidate()
         accentTimer?.invalidate()
+        modifierHoldTimer?.invalidate()
     }
 }
 
@@ -241,7 +242,7 @@ public struct KeyboardView: View {
     @ObservedObject private var presses: KeyPressState
     @StateObject private var interaction = KeyboardInteractionState()
     @ObservedObject private var menuShortcuts = MenuShortcutService.shared
-    @ObservedObject private var configStore = ConfigStore.shared
+    private var configStore: ConfigStore { .shared }
     public var showStatusBar: Bool
     public var isInteractive: Bool
 
@@ -701,8 +702,6 @@ public struct KeyboardView: View {
                 return key.labels.defaultLabel.isEmpty ? KeyRemapper.keyName(for: code) : key.labels.defaultLabel
             case .shortcut(let keys):
                 return "shortcut \(keys.joined(separator: " "))"
-            case .snippet:
-                return "snippet \(key.labels.defaultLabel)"
             case .text:
                 let modifiers = state.modifierSnapshot
                 return key.displayedLabel(shift: modifiers.shift, option: modifiers.option, capsLock: modifiers.capsLock)
@@ -895,7 +894,7 @@ struct KeyboardRenderer {
         }
         func channel(_ x: Double, _ y: Double) -> Int { Int(((x * (1 - amount) + y * amount) * 255).rounded()) }
         let blended = String(format: "#%02X%02X%02X", channel(a.red, b.red), channel(a.green, b.green), channel(a.blue, b.blue))
-        return Color(hex: SnippetsAppearance.readableColor(theme.keycapTextColorHex, on: blended))
+        return Color(hex: ReadableColor.resolve(theme.keycapTextColorHex, on: blended))
     }
 
     static let ledColor = Color(red: 0.2, green: 0.86, blue: 0.36)

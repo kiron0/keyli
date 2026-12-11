@@ -224,8 +224,5 @@ struct PhysicalKeyboardLockTests {
             config: KeyliConfig()
         )
         #expect(!shortcutItems.contains { $0.title == ShortcutAction.togglePhysicalKeyboardLock.title })
-
-        #expect(StatusItemController.shouldShowStatusItem(showInConfig: false, isPhysicalLocked: true))
-        #expect(!StatusItemController.shouldShowStatusItem(showInConfig: false, isPhysicalLocked: false))
     }
 }

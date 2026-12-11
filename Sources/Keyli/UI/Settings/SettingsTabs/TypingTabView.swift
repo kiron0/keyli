@@ -80,25 +80,6 @@ public struct TypingTabView: View {
                 PersonalDictionaryEditor()
             }
 
-            SettingsSectionHeader(title: "Clipboard History", symbol: "doc.on.clipboard")
-
-            SettingsToggle(
-                "Keep clipboard history",
-                detail: "Keeps the last \(ClipboardHistory.maxItems) text items you copy so you can paste them again from ⋯ › Clipboard History. Held in memory only and cleared when Keyli quits. Copies from password managers are skipped.",
-                isOn: $configStore.config.clipboardHistoryEnabled
-            )
-
-            SettingsSectionHeader(title: "Snippet Keys", symbol: "text.quote")
-
-            SettingsInlineNote(
-                symbol: "text.quote",
-                title: "Snippets window",
-                detail: "Choose ⋯ › Snippets… on the keyboard, or press your shortcut, to open a floating window. Click a snippet to type the phrase or send the shortcut."
-            )
-            .padding(.leading, 33)
-
-            SnippetEditor()
-
             SettingsSectionHeader(title: "Hover to Type", symbol: "cursorarrow.rays")
 
             SettingsToggle(

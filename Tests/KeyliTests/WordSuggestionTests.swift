@@ -58,8 +58,6 @@ struct WordSuggestionTests {
         let saved = store.config
         defer { store.config = saved }
         store.config.wordSuggestionsEnabled = true
-        store.config.snippetBarEnabled = true
-        store.config.snippets = [Snippet(title: "Hi", kind: .text, text: "Hello")]
         #expect(KeyliConstants.keyboardChromeHeight == KeyliConstants.baseChromeHeight)
     }
 }

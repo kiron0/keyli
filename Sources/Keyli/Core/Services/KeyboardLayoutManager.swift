@@ -62,10 +62,10 @@ public final class KeyboardLayoutManager: ObservableObject {
 
     public func generateLayout(geometry: GeometryType) -> KeyboardLayout {
         let config = ConfigStore.shared.config
-        return generateLayout(geometry: geometry, numericKeypad: config.showNumericKeypad, remaps: config.keyRemaps, snippets: config.snippets)
+        return generateLayout(geometry: geometry, numericKeypad: config.showNumericKeypad, remaps: config.keyRemaps)
     }
 
-    public func generateLayout(geometry: GeometryType, numericKeypad: Bool, remaps: [KeyRemap] = [], snippets: [Snippet] = []) -> KeyboardLayout {
+    public func generateLayout(geometry: GeometryType, numericKeypad: Bool, remaps: [KeyRemap] = []) -> KeyboardLayout {
         CharacterTranslator.shared.refreshInputSource()
         let translator = CharacterTranslator.shared
 
@@ -94,7 +94,7 @@ public final class KeyboardLayoutManager: ObservableObject {
             width += Self.keypadGap + Self.keypadWidth
         }
 
-        keys = KeyRemapper.apply(remaps, to: keys, snippets: snippets)
+        keys = KeyRemapper.apply(remaps, to: keys)
 
         return KeyboardLayout(
             id: "\(geometry.rawValue)_\(translator.activeInputSourceID)\(numericKeypad ? "_keypad" : "")",

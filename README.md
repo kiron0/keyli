@@ -42,14 +42,13 @@
 - **Lock Physical Keyboard** from the menu bar (or a shortcut) ignores your Mac's physical keyboard, modifiers and media keys while keeping mouse clicks and on-screen typing working.
 - Keycap sounds with press and release sounds per key, on the on-screen keyboard and optionally your Mac's keyboard (even in Secure Input fields), plus an audio keep-alive to prevent Bluetooth speaker latency. Seven packs are built in, and you can browse and install community packs.
 - Pitch and loudness vary slightly on every press, **Quiet Times** mutes sounds during calls and in apps you choose, and you can star favorite packs and set a separate physical keyboard volume.
-- Show keystrokes on screen for screencasts, press keys by hovering, get word suggestions that learn your words and predict the next one, and add one-click snippet keys that type a phrase or send a shortcut.
-- Clipboard history keeps your recent copies, in memory only, ready to paste with a click from `⋯ › Clipboard History…`.
+- Show keystrokes on screen for screencasts, press keys by hovering, get word suggestions that learn your words and predict the next one.
 - Export and import all your settings, or sync them between Macs through iCloud Drive or any synced folder.
-- Remap any key to type text, press another key, send a shortcut, run a snippet or disable it, or switch the letters to Dvorak or Colemak.
+- Remap any key to type text, press another key, send a shortcut or disable it, or switch the letters to Dvorak or Colemak.
 - VoiceOver reads every key, its state and its accents.
 - The keyboard can show itself when you click into a text field and hide again afterwards.
-- Global shortcuts for every Keyli action: show the keyboard, keep on top, lock position, lock physical keyboard, numeric keypad, key highlighting, keystroke overlay, snippets, clipboard history, word suggestions, sticky modifiers, input source, Emoji & Symbols, key sounds, themes and more.
-- The menu bar icon shows your input source and lists your input sources, Emoji & Symbols, **Lock Physical Keyboard**, assigned shortcuts and Settings. ⌥-click it to show or hide the keyboard.
+- Global shortcuts for every Keyli action: show the keyboard, keep on top, lock position, lock physical keyboard, numeric keypad, key highlighting, keystroke overlay, word suggestions, sticky modifiers, input source, Emoji & Symbols, key sounds, themes and more.
+- The menu bar icon is always shown, replacing the Mac's own input source menu. It shows your input source and lists your input sources, Emoji & Symbols, **Lock Physical Keyboard**, assigned shortcuts and Settings. ⌥-click it to show or hide the keyboard.
 - Keep on Top keeps the keyboard above other windows. Lock Position stops it from being moved or resized.
 
 <p align="center">
@@ -76,7 +75,7 @@ Turn on keycap sounds in **Settings › Sounds**. Every key plays its own press 
 
 ## Shortcuts
 
-**Settings › Shortcuts** lists every action you can trigger from anywhere: show or hide the keyboard, keep on top, lock position, highlight physical keys, lock physical keyboard, numeric keypad, keystrokes on screen, snippets, clipboard history, word suggestions, sticky modifiers, input sources, Emoji & Symbols, key sounds, sound packs, volume steps, themes, Settings, Theme Studio, Setup Assistant, menu bar icon and update checks. Click a shortcut to record it; Keyli warns about conflicts, and enabled shortcuts also appear in the menu bar menu.
+**Settings › Shortcuts** lists every action you can trigger from anywhere: show or hide the keyboard, keep on top, lock position, highlight physical keys, lock physical keyboard, numeric keypad, keystrokes on screen, word suggestions, sticky modifiers, input sources, Emoji & Symbols, key sounds, sound packs, volume steps, themes, Settings, Theme Studio, Setup Assistant and update checks. Click a shortcut to record it; Keyli warns about conflicts, and enabled shortcuts also appear in the menu bar menu.
 
 <p align="center">
   <img src="Support/Screenshots/shortcuts.jpg" width="100%" alt="Keyli Settings on the Shortcuts page with global shortcuts for keyboard, typing and sound actions" />
@@ -84,7 +83,7 @@ Turn on keycap sounds in **Settings › Sounds**. Every key plays its own press 
 
 ## Settings
 
-Keyboard, Typing, Sounds, Shortcuts, Remap, Themes, General, Permissions and About, in one native window. **General** includes appearance style (Classic or Liquid Glass), login item, menu bar visibility, automatic updates, and **Backup & Sync**. **Permissions** shows live status and fixes common problems in place. Setup Assistant walks through typing, key lighting, sounds and login on first launch.
+Keyboard, Typing, Sounds, Shortcuts, Remap, Themes, General, Permissions and About, in one native window. **General** includes appearance style (Classic or Liquid Glass), login item, automatic updates, and **Backup & Sync**. **Permissions** shows live status and fixes common problems in place. Setup Assistant walks through typing, key lighting, sounds and login on first launch.
 
 <p align="center">
   <img src="Support/Screenshots/settings.jpg" width="100%" alt="Keyli Settings on the Themes page with a grid of built-in themes" />
