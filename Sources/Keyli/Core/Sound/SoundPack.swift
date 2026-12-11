@@ -11,9 +11,11 @@ public struct SoundSegment: Equatable, Hashable {
 
     public static let wholeFile = SoundSegment(startMs: 0, endMs: nil)
 
+    public static let maxMs: Double = 3_600_000
+
     public var isValid: Bool {
-        guard startMs >= 0 else { return false }
-        if let endMs { return endMs > startMs }
+        guard startMs.isFinite, startMs >= 0, startMs <= Self.maxMs else { return false }
+        if let endMs { return endMs.isFinite && endMs > startMs && endMs <= Self.maxMs + startMs }
         return true
     }
 }

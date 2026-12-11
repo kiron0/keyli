@@ -6,12 +6,27 @@ All notable changes to Keyli will be documented in this file.
 
 ### Fixed
 
-- **Long snippets and suggestions type in full**: text longer than 20 characters, such as a long snippet or an accepted word suggestion, was cut short in some apps. Keyli now sends it in pieces so every character arrives.
+- **Long text and suggestions type in full**: text longer than 20 characters, such as a remapped key's text or an accepted word suggestion, was cut short in some apps. Keyli now sends it in pieces so every character arrives.
 
 ### Removed
 
 - **Clipboard history**: the clipboard history window, its setting in Settings › Typing, the ⋯ › Clipboard History menu item and its two shortcuts are gone. Keyli no longer watches the clipboard.
+- **Snippets**: the Snippets window, the ⋯ › Snippets… menu item, its shortcut, the Snippet Keys section in Settings › Typing and the **Runs a snippet** remap option are gone. macOS text replacements in System Settings › Keyboard cover this. Keys remapped to a snippet go back to working as usual.
 - **Hiding the menu bar icon**: the Keyli menu bar icon is now always shown, because it replaces the Mac's own input source menu. The **Show Keyli in menu bar** setting and its shortcut are gone. If you hid the icon in an earlier version, it comes back.
+
+### Security
+
+- **Safer updates**: an update is installed only when its download matches the checksum GitHub publishes for it, or when it is signed by the same publisher as the copy you're running.
+- **Safer sound packs**: imported packs are refused if they unpack to more than 500 MB or hold an audio file over 100 MB, and packs with impossible timings no longer crash Keyli.
+- **Private word history**: the words Keyli learns are saved readable only by your user account.
+- **Keystrokes on screen** never shows plain typing while a password field has Secure Input on.
+
+### Improved
+
+- The keyboard redraws less often while you change settings or move its window.
+- Hiding the keyboard after leaving a text field no longer waits on apps that are slow to answer.
+- Accepting a word suggestion checks for permission and the target app first, like typing a key.
+- Settings sync reads the sync file only when it has changed.
 
 ## 1.0.4
 

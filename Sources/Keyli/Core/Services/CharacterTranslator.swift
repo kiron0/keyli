@@ -16,7 +16,7 @@ public final class CharacterTranslator {
     public func refreshInputSource() {
         Self.inputSourceLock.lock()
         defer { Self.inputSourceLock.unlock() }
-        let source = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
+        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return }
 
         if let namePtr = TISGetInputSourceProperty(source, kTISPropertyLocalizedName) {
             self.activeInputSourceName = Unmanaged<CFString>.fromOpaque(namePtr).takeUnretainedValue() as String
@@ -30,7 +30,10 @@ public final class CharacterTranslator {
             self.activeInputSourceID = ""
         }
 
-        if let layoutDataPtr = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) {
+        let layoutSource = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) != nil
+            ? source
+            : TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue()
+        if let layoutSource, let layoutDataPtr = TISGetInputSourceProperty(layoutSource, kTISPropertyUnicodeKeyLayoutData) {
             self.cachedLayoutData = Unmanaged<CFData>.fromOpaque(layoutDataPtr).takeUnretainedValue() as Data
         } else {
             self.cachedLayoutData = nil

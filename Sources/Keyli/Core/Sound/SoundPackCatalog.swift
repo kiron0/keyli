@@ -361,6 +361,8 @@ public final class SoundPackCatalog: ObservableObject {
                 failure = CatalogError.rateLimited(RequestPacer.retryAfter(retryAfter))
             } else if status != 200 || data == nil {
                 failure = CatalogError.badResponse(status)
+            } else if let data, data.count > SoundPackLibrary.maxArchiveBytes {
+                failure = SoundPackError.archiveTooLarge(pack.name)
             } else if let data, !Self.verify(data, checksum: pack.checksum) {
                 failure = CatalogError.checksumMismatch
             } else if let data {

@@ -190,15 +190,12 @@ public final class WordSuggestions: ObservableObject {
 
     public func accept(_ suggestion: String) {
         let plan = Self.insertion(for: suggestion, typed: currentWord)
-        let dispatcher = KeyboardInputDispatcher.shared
-        let plain = KeyboardState()
-        for _ in 0..<plan.deleteCount {
-            dispatcher.sendKeycode(51, state: plain)
-        }
-        dispatcher.typeText(plan.text, state: plain)
         KeySoundEngine.shared.tap(49)
-        pendingSwipeSpace = false
-        commit(suggestion)
-        update("")
+        KeyboardInputDispatcher.shared.replaceWord(deleting: plan.deleteCount, with: plan.text, state: .shared) { [weak self] in
+            guard let self else { return }
+            self.pendingSwipeSpace = false
+            self.commit(suggestion)
+            self.update("")
+        }
     }
 }

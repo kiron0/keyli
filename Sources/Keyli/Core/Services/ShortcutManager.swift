@@ -12,7 +12,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
     case nextInputSource
     case previousInputSource
     case showEmojiAndSymbols
-    case toggleSnippets
     case toggleWordSuggestions
     case toggleStickyModifiers
     case toggleKeySounds
@@ -50,7 +49,7 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
     public var group: Group {
         switch self {
         case .toggleKeyboard, .togglePin, .togglePositionLock, .togglePhysicalHighlight, .togglePhysicalKeyboardLock, .toggleKeystrokeOverlay, .toggleNumericKeypad: return .window
-        case .nextInputSource, .previousInputSource, .showEmojiAndSymbols, .toggleSnippets, .toggleWordSuggestions, .toggleStickyModifiers: return .typing
+        case .nextInputSource, .previousInputSource, .showEmojiAndSymbols, .toggleWordSuggestions, .toggleStickyModifiers: return .typing
         case .toggleKeySounds, .togglePhysicalTypingSounds, .nextSoundPack, .previousSoundPack, .keySoundVolumeUp, .keySoundVolumeDown: return .sounds
         case .nextTheme, .previousTheme, .openSettings, .openThemeStudio, .openSetupAssistant, .openKeyboardSettings, .checkForUpdates: return .app
         }
@@ -68,7 +67,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .nextInputSource: return "Next Input Source"
         case .previousInputSource: return "Previous Input Source"
         case .showEmojiAndSymbols: return "Emoji & Symbols"
-        case .toggleSnippets: return "Show or Hide Snippets"
         case .toggleWordSuggestions: return "Turn Word Suggestions On or Off"
         case .toggleStickyModifiers: return "Sticky Modifier Keys"
         case .toggleKeySounds: return "Turn Key Sounds On or Off"
@@ -99,7 +97,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .nextInputSource: return "Cycle through your keyboard input sources."
         case .previousInputSource: return "Go back to the input source before this one."
         case .showEmojiAndSymbols: return "Open the system character viewer."
-        case .toggleSnippets: return "Open the floating snippets window."
         case .toggleWordSuggestions: return "Show or hide word suggestions above the keyboard."
         case .toggleStickyModifiers: return "Make ⇧ ⌥ ^ ⌘ stay down for one key, or until tapped again."
         case .toggleKeySounds: return "Mute or unmute keycap sounds."
@@ -130,7 +127,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Identifiable {
         case .nextInputSource: return "globe"
         case .previousInputSource: return "globe.badge.chevron.backward"
         case .showEmojiAndSymbols: return "face.smiling"
-        case .toggleSnippets: return "text.quote"
         case .toggleWordSuggestions: return "text.badge.plus"
         case .toggleStickyModifiers: return "command"
         case .toggleKeySounds: return "speaker.wave.2"
@@ -395,8 +391,6 @@ public final class ShortcutManager: ObservableObject {
             _ = InputSourceService.shared.selectPrevious()
         case .showEmojiAndSymbols:
             InputSourceService.shared.showEmojiAndSymbols()
-        case .toggleSnippets:
-            SnippetsPanelController.shared.toggle()
         case .toggleWordSuggestions:
             store.config.wordSuggestionsEnabled.toggle()
         case .toggleStickyModifiers:
@@ -502,6 +496,16 @@ public final class ShortcutManager: ObservableObject {
         }
         guard let keyName, let code = keyCodesByName[keyName.uppercased()] else { return nil }
         return (code, modifiers)
+    }
+
+    public static func modifierState(for keys: [String]) -> KeyboardState? {
+        guard let parsed = keysToCarbon(keys: keys) else { return nil }
+        let state = KeyboardState()
+        state.isCommandActive = parsed.modifiers & UInt32(cmdKey) != 0
+        state.isOptionActive = parsed.modifiers & UInt32(optionKey) != 0
+        state.isControlActive = parsed.modifiers & UInt32(controlKey) != 0
+        state.isShiftActive = parsed.modifiers & UInt32(shiftKey) != 0
+        return state
     }
 
     private static let specialKeyEquivalents: [String: Int] = [

@@ -11,6 +11,8 @@ public final class AutoShowService {
     private var cancellables: Set<AnyCancellable> = []
     private var hideWork: DispatchWorkItem?
 
+    static let messagingTimeout: Float = 0.25
+
     static let textRoles: Set<String> = ["AXTextField", "AXTextArea", "AXComboBox"]
     static let blockedSubroles: Set<String> = ["AXSecureTextField"]
 
@@ -59,6 +61,7 @@ public final class AutoShowService {
         }
         guard AXObserverCreate(pid, callback, &created) == .success, let created else { return }
         let appElement = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(appElement, Self.messagingTimeout)
         AXUIElementSetAttributeValue(appElement, "AXManualAccessibility" as CFString, kCFBooleanTrue)
         let refcon = Unmanaged.passUnretained(self).toOpaque()
         AXObserverAddNotification(created, appElement, kAXFocusedUIElementChangedNotification as CFString, refcon)
@@ -90,6 +93,7 @@ public final class AutoShowService {
         var current: AXUIElement? = element
         for depth in 0..<4 {
             guard let node = current else { return false }
+            AXUIElementSetMessagingTimeout(node, messagingTimeout)
             let role = string(node, kAXRoleAttribute)
             let subrole = string(node, kAXSubroleAttribute)
             if role == "AXSecureTextField" || subrole == "AXSecureTextField" { return false }
@@ -109,6 +113,7 @@ public final class AutoShowService {
     private func currentFocusIsText() -> Bool {
         guard observedPID != 0 else { return false }
         let app = AXUIElementCreateApplication(observedPID)
+        AXUIElementSetMessagingTimeout(app, Self.messagingTimeout)
         var focused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(app, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
               let element = Self.axElement(focused) else { return false }

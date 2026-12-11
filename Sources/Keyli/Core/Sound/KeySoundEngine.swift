@@ -589,8 +589,12 @@ public final class KeySoundEngine {
     static func makeSlice(of buffer: AVAudioPCMBuffer, segment: SoundSegment) -> AVAudioPCMBuffer? {
         let rate = buffer.format.sampleRate
         let total = Int(buffer.frameLength)
-        let start = min(total, max(0, Int((segment.startMs / 1000 * rate).rounded())))
-        var end = segment.endMs.map { Int(($0 / 1000 * rate).rounded()) } ?? total
+        func frame(_ ms: Double) -> Int {
+            guard ms.isFinite else { return ms > 0 ? total : 0 }
+            return Int(min(Double(total), max(0, (ms / 1000 * rate).rounded())))
+        }
+        let start = frame(segment.startMs)
+        var end = segment.endMs.map(frame) ?? total
         end = min(total, end, start + Int(maxClipSeconds * rate))
         let length = end - start
         guard length > 0,

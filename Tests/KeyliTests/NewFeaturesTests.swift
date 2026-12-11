@@ -335,6 +335,6 @@ struct SettingsBackupTests {
         #expect(decoded.showAppShortcuts)
         #expect(decoded.swipeTypingEnabled == false)
         #expect(decoded.settingsSyncFolder == nil)
-        #expect(ShortcutAction.toggleSnippets.group == .typing)
+        #expect(ShortcutAction.toggleWordSuggestions.group == .typing)
     }
 }

@@ -81,8 +81,7 @@ public final class KeyboardCoordinator {
         } else if previous.showNumericKeypad != config.showNumericKeypad {
             KeyboardLayoutManager.shared.reloadActiveLayout()
             PanelManager.shared.fitPanelsToLayout(preservingHeight: true)
-        } else if previous.keyRemaps != config.keyRemaps
-                    || (!config.keyRemaps.isEmpty && previous.snippets != config.snippets) {
+        } else if previous.keyRemaps != config.keyRemaps {
             KeyboardLayoutManager.shared.reloadActiveLayout()
         }
 

@@ -55,6 +55,7 @@ public final class SettingsBackup: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var lastPayload: Data?
     private var pollTimer: Timer?
+    private var lastSeenModification: Date?
     private let defaults = UserDefaults.standard
     private let lastSyncKey = "io.coreify.keyli.backup.lastSync"
 
@@ -160,6 +161,7 @@ public final class SettingsBackup: ObservableObject {
         pollTimer?.invalidate()
         pollTimer = nil
         syncError = nil
+        lastSeenModification = nil
         guard syncFileURL != nil else {
             lastPayload = nil
             return
@@ -188,7 +190,7 @@ public final class SettingsBackup: ObservableObject {
     }
 
     public func syncNow() {
-        pullIfNewer()
+        pullIfNewer(force: true)
         push()
     }
 
@@ -213,12 +215,15 @@ public final class SettingsBackup: ObservableObject {
         }
     }
 
-    func pullIfNewer() {
+    func pullIfNewer(force: Bool = false) {
         guard let url = syncFileURL else { return }
         guard FileManager.default.fileExists(atPath: url.path) else {
             push()
             return
         }
+        let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+        if !force, let modified, modified == lastSeenModification { return }
+        lastSeenModification = modified
         do {
             guard let data = try? Data(contentsOf: url) else { throw SettingsBackupError.unreadable }
             let remote = try Self.decode(data)

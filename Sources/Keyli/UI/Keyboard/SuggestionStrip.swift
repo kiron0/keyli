@@ -1,31 +1,4 @@
 import SwiftUI
-import Carbon
-
-public enum SnippetRunner {
-    public static func modifierState(for keys: [String]) -> KeyboardState? {
-        guard let parsed = ShortcutManager.keysToCarbon(keys: keys) else { return nil }
-        let state = KeyboardState()
-        state.isCommandActive = parsed.modifiers & UInt32(cmdKey) != 0
-        state.isOptionActive = parsed.modifiers & UInt32(optionKey) != 0
-        state.isControlActive = parsed.modifiers & UInt32(controlKey) != 0
-        state.isShiftActive = parsed.modifiers & UInt32(shiftKey) != 0
-        return state
-    }
-
-    public static func run(_ snippet: Snippet) {
-        let dispatcher = KeyboardInputDispatcher.shared
-        switch snippet.kind {
-        case .text:
-            guard !snippet.text.isEmpty else { return }
-            dispatcher.typeText(snippet.text, state: KeyboardState())
-            WordSuggestions.shared.reset()
-        case .shortcut:
-            guard let parsed = ShortcutManager.keysToCarbon(keys: snippet.keys), let state = modifierState(for: snippet.keys) else { return }
-            dispatcher.sendKeycode(UInt16(parsed.keyCode), state: state)
-        }
-        KeySoundEngine.shared.tap(36)
-    }
-}
 
 public struct SuggestionStrip: View {
     @ObservedObject private var words: WordSuggestions = .shared

@@ -1,26 +1,5 @@
 import Foundation
 
-public struct Snippet: Codable, Equatable, Identifiable {
-    public enum Kind: String, Codable {
-        case text
-        case shortcut
-    }
-
-    public var id: String
-    public var title: String
-    public var kind: Kind
-    public var text: String
-    public var keys: [String]
-
-    public init(id: String = UUID().uuidString, title: String, kind: Kind, text: String = "", keys: [String] = []) {
-        self.id = id
-        self.title = title
-        self.kind = kind
-        self.text = text
-        self.keys = keys
-    }
-}
-
 public struct KeyliConfig: Codable, Equatable {
     public var version: Int = 1
     public var themeId: String = "ember_graphite"
@@ -46,8 +25,6 @@ public struct KeyliConfig: Codable, Equatable {
     public var dwellEnabled: Bool = false
     public var dwellDuration: Double = 1.0
     public var wordSuggestionsEnabled: Bool = false
-    public var snippetBarEnabled: Bool = false
-    public var snippets: [Snippet] = []
     public var autoShowKeyboard: Bool = false
     public var autoHideKeyboard: Bool = true
     public var autoShowExcludedApps: [String] = []
@@ -102,8 +79,6 @@ public struct KeyliConfig: Codable, Equatable {
         dwellEnabled = try container.decodeIfPresent(Bool.self, forKey: .dwellEnabled) ?? fallback.dwellEnabled
         dwellDuration = try container.decodeIfPresent(Double.self, forKey: .dwellDuration) ?? fallback.dwellDuration
         wordSuggestionsEnabled = try container.decodeIfPresent(Bool.self, forKey: .wordSuggestionsEnabled) ?? fallback.wordSuggestionsEnabled
-        snippetBarEnabled = try container.decodeIfPresent(Bool.self, forKey: .snippetBarEnabled) ?? fallback.snippetBarEnabled
-        snippets = try container.decodeIfPresent([Snippet].self, forKey: .snippets) ?? fallback.snippets
         autoShowKeyboard = try container.decodeIfPresent(Bool.self, forKey: .autoShowKeyboard) ?? fallback.autoShowKeyboard
         autoHideKeyboard = try container.decodeIfPresent(Bool.self, forKey: .autoHideKeyboard) ?? fallback.autoHideKeyboard
         autoShowExcludedApps = try container.decodeIfPresent([String].self, forKey: .autoShowExcludedApps) ?? fallback.autoShowExcludedApps
@@ -121,11 +96,19 @@ public struct KeyliConfig: Codable, Equatable {
         showAppShortcuts = try container.decodeIfPresent(Bool.self, forKey: .showAppShortcuts) ?? fallback.showAppShortcuts
         swipeTypingEnabled = try container.decodeIfPresent(Bool.self, forKey: .swipeTypingEnabled) ?? fallback.swipeTypingEnabled
         settingsSyncFolder = try container.decodeIfPresent(String.self, forKey: .settingsSyncFolder)
-        keyRemaps = try container.decodeIfPresent([KeyRemap].self, forKey: .keyRemaps) ?? fallback.keyRemaps
+        keyRemaps = try container.decodeIfPresent([LossyRemap].self, forKey: .keyRemaps)?.compactMap(\.value) ?? fallback.keyRemaps
         syntheticTypingDelayMs = try container.decodeIfPresent(Int.self, forKey: .syntheticTypingDelayMs) ?? fallback.syntheticTypingDelayMs
         floatingWindowX = try container.decodeIfPresent(Double.self, forKey: .floatingWindowX)
         floatingWindowY = try container.decodeIfPresent(Double.self, forKey: .floatingWindowY)
         floatingWindowWidth = try container.decodeIfPresent(Double.self, forKey: .floatingWindowWidth)
         floatingWindowHeight = try container.decodeIfPresent(Double.self, forKey: .floatingWindowHeight)
+    }
+}
+
+private struct LossyRemap: Decodable {
+    let value: KeyRemap?
+
+    init(from decoder: Decoder) throws {
+        value = try? KeyRemap(from: decoder)
     }
 }

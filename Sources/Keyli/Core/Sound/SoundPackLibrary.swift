@@ -50,6 +50,15 @@ public final class SoundPackLibrary: ObservableObject {
     }
 
     public static let maxArchiveBytes = 200 * 1024 * 1024
+    public static let maxExtractedBytes: Int64 = 500 * 1024 * 1024
+    public static let maxAudioFileBytes = 100 * 1024 * 1024
+
+    static func uncompressedSize(ofZipListing listing: String) -> Int64? {
+        guard let line = listing.split(whereSeparator: \.isNewline).last else { return nil }
+        let parts = line.split(separator: " ")
+        guard let index = parts.firstIndex(where: { $0.hasPrefix("bytes") }), index > 0 else { return nil }
+        return Int64(parts[index - 1])
+    }
 
     public static func loadManifest(in folder: URL, sourceName: String? = nil) throws -> SoundPackManifest {
         let source = sourceName ?? folder.lastPathComponent
@@ -100,6 +109,18 @@ public final class SoundPackLibrary: ObservableObject {
         }
         guard signature == Data([0x50, 0x4B, 0x03, 0x04]) else {
             throw SoundPackError.unreadableArchive(sourceName)
+        }
+        let listing = ProcessRunner.runSync(
+            executable: "/usr/bin/zipinfo",
+            arguments: ["-t", url.path],
+            timeout: 20
+        )
+        guard let listing, listing.status == 0, !listing.timedOut,
+              let extracted = Self.uncompressedSize(ofZipListing: listing.text) else {
+            throw SoundPackError.unreadableArchive(sourceName)
+        }
+        guard extracted <= Self.maxExtractedBytes else {
+            throw SoundPackError.archiveTooLarge(sourceName)
         }
         let staging = fileManager.temporaryDirectory.appendingPathComponent("keyli-pack-\(UUID().uuidString)", isDirectory: true)
         try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -157,6 +178,10 @@ public final class SoundPackLibrary: ObservableObject {
             }
             guard FileManager.default.fileExists(atPath: audioURL.path) else {
                 throw SoundPackError.missingAudio(pack: manifest.name, file: file)
+            }
+            let size = (try? audioURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            guard size <= maxAudioFileBytes else {
+                throw SoundPackError.unplayableAudio(pack: manifest.name, file: file)
             }
             guard let audio = try? AVAudioFile(forReading: audioURL), audio.length > 0 else {
                 throw SoundPackError.unplayableAudio(pack: manifest.name, file: file)
